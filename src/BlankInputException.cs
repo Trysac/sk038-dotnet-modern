@@ -1,26 +1,26 @@
 namespace Trysac.DotnetModern;
 
-/// <summary>The input is empty or holds only whitespace.</summary>
-public sealed class BlankInputException : ArgumentException
+/// <summary>Thrown when a text input is empty or whitespace only.</summary>
+public class BlankInputException : DotnetModernException
 {
-    /// <summary>Creates the exception with the message <c>input is blank</c>.</summary>
+    /// <summary>Initializes a new instance with the default message.</summary>
     public BlankInputException()
-        : base("input is blank")
+        : base("blank_input", "input is blank")
     {
     }
 
-    /// <summary>Creates the exception with a message.</summary>
-    /// <param name="message">The message.</param>
+    /// <summary>Initializes a new instance with a custom message.</summary>
+    /// <param name="message">The error message.</param>
     public BlankInputException(string message)
-        : base(message)
+        : base("blank_input", message)
     {
     }
 
-    /// <summary>Creates the exception with a message and the exception that caused it.</summary>
-    /// <param name="message">The message.</param>
-    /// <param name="innerException">The cause.</param>
+    /// <summary>Initializes a new instance with a custom message and inner cause.</summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The underlying cause.</param>
     public BlankInputException(string message, Exception innerException)
-        : base(message, innerException)
+        : base("blank_input", message, innerException)
     {
     }
 }

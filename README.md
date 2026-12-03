@@ -1,45 +1,45 @@
 # dotnet-modern
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk038-dotnet-modern/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk038-dotnet-modern/actions/workflows/ci.yml)
-
-Review and modernize C#/.NET 8-10 services: minimal APIs, async/await, DI lifetimes, options pattern, EF Core migrations and N+1 queries. Use on .cs, csproj and EF migrations
+Deterministic static analyzer and agent skill for reviewing and modernizing C#/.NET 8-10 services and Entity Framework Core codebases.
 
 ## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Developers often mix legacy patterns (e.g., `Startup`, `.Result`, manual DI configuration) with modern C#/.NET 8-10 features. `dotnet-modern` provides immediate, actionable feedback to bring codebases up to current best practices.
 
 ## Install
 
-NuGet package `Trysac.DotnetModern`. Until it is published to nuget.org, build it from a release
-tag with `dotnet pack src/Library.csproj`, then reference the package:
+Build the solution using the .NET 10 SDK:
 
-```xml
-<PackageReference Include="Trysac.DotnetModern" Version="0.1.0" />
+```bash
+dotnet build Library.sln
 ```
-
-Requires .NET 10 or newer. No dependencies outside the base class library.
 
 ## Usage
 
+Use the `Trysac.DotnetModern.CliRunner` API within your tooling or execute the CLI directly.
+
 ```csharp
 using Trysac.DotnetModern;
-
-// Normalize trims surrounding whitespace and lower-cases the text.
-var name = Text.Normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.Normalize("   "); // throws BlankInputException ("input is blank")
+using var stdout = new StringWriter();
+using var stderr = new StringWriter();
+int exitCode = CliRunner.Run(
+    ["check", "./src", "--format", "md", "--area", "all"],
+    stdout,
+    stderr);
 ```
 
-## Documentation
+### Options
+- `check <path>`: Analyze a file or directory.
+- `--format json|md`: Set output to JSON or Markdown table.
+- `--area app|efcore|all`: Filter rules by domain.
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+## Exit codes
+| Code | Meaning |
+| --- | --- |
+| `0` | No findings detected. |
+| `1` | One or more findings discovered. |
+| `2` | Usage error (invalid path, unknown flag). |
 
-## License
+## Why not existing linters?
+Standard linters are heavy, often require full project compilation, and have complex configuration. `dotnet-modern` is designed specifically for agent skills: it is lightweight, deterministic, and requires no build or network access.
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+See [docs/SECURITY.md](docs/SECURITY.md) for threat boundaries.
