@@ -1,27 +1,13 @@
-# Security notes
+# Security Policy and Threat Model
 
-## Threat model
+## Threat Model
+`Trysac.DotnetModern` is designed for local processing of untrusted source code repositories.
 
-`Trysac.DotnetModern` is a pure library without I/O. The main risks are:
+### Defended
+1. **Resource Exhaustion**: The tool limits analysis to files up to 1 MiB (`MaxFileBytes`), recursion depth of 32 (`MaxDirectoryDepth`), and a maximum of 2,048 files (`MaxFilesCount`). Exceeding these triggers an immediate `DotnetModernException`.
+2. **Arbitrary Code Execution**: The analyzer uses regex-based lexical scanning and does not compile, execute, or reflectively load analyzed assemblies.
+3. **Data Exfiltration**: The tool performs no network calls, does not read environment variables, and does not access the filesystem outside of the provided target path.
 
-- **Supply chain**: a compromised NuGet package, SDK or CI action. Mitigation: base class library
-  only, every package pinned to an exact version with a committed `packages.lock.json` restored in
-  locked mode, `dotnet list package --vulnerable` (the NuGet advisory database) and OSV-Scanner over
-  the lock files in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions, the SDK pinned in `global.json`.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS validation.
-  Mitigation: the .NET analyzers (`latest-recommended`, including the security rules) and nullable
-  warnings as errors, and the factory's Semgrep rules (`.semgrep/factory-rules.yml`, `nosemgrep`
-  ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `BinaryFormatter`;
-  never start a shell with untrusted data.
-
-## Publishing
-
-Releases are git tags; publishing to nuget.org needs an account and an API key, which are never
-stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+### Not Defended
+1. **Path Traversal**: Users providing absolute, sensitive system paths as the `targetPath` argument will have those paths read by the tool. The tool assumes the caller has sufficient permissions and intent to scan the provided path.
+2. **Regex Backtracking**: Extremely malformed C# files designed specifically to trigger inefficient backtracking are mitigated by the 1 MiB file size limit, but are not theoretically impossible. No sensitive data is processed or stored during scan.
