@@ -1,6 +1,8 @@
 ---
 name: dotnet-modern
 description: "Review and modernize C#/.NET 8-10 services: minimal APIs, async/await, DI lifetimes, options pattern, EF Core migrations and N+1 queries. Use on .cs, csproj and EF migrations."
+metadata:
+  version: "1.0.0"
 ---
 
 # dotnet-modern (Lite)
@@ -13,6 +15,14 @@ Self-contained review workflow and POSIX scanner for modernizing C# and .NET 8-1
 - Code contains `.Result`, `.Wait()`, `.GetAwaiter().GetResult()`, or `async void`.
 - Code instantiates `new HttpClient()` per request or reads `IConfiguration` keys manually.
 - Reviewing EF Core queries or generated migrations.
+
+## When NOT to use
+
+- Porting .NET Framework 4.x applications: use dotnet-framework-to-net8-migration.
+- EF Core migration files in depth (data loss, rollback): use ef-core-migrations-review.
+- Retries and circuit breakers with Polly or HttpClient: use resilience-review.
+- NuGet dependency risks: use jvm-dotnet-deps-review.
+- Async deadlocks and async void in detail: use concurrency-review.
 
 ## Agent Flow
 
